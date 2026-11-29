@@ -1,0 +1,313 @@
+================================================================================
+ TUF-BE3600_V2 BUILD TARGET - REVIEW FINDINGS AND RESOLUTION
+================================================================================
+ FILE:            TUF-BE3600_V2-FINDINGS.txt   (same path, updated in place)
+ PUBLIC URL:      https://github.com/ps5-test/asuswrt-merlin.ng/blob/main/TUF-BE3600_V2-FINDINGS.txt
+ LAST UPDATED:    2026-11-29
+ REPO:            https://github.com/ps5-test/asuswrt-merlin.ng
+ BRANCH:          add-tuf-be3600-v2-build-target
+ LOCAL HEAD:      acee4404  (3 commits)
+ REMOTE HEAD:     87887507  (1 local commit NOT pushed, no PR open)
+ NET DIFF/MAIN:   release/src-rt/target.mak  +16 lines / -0 lines (1 file)
+ METHOD:          static validation only - no compile, no flash, no PR
+ NOTE:            this file is committed to the `main` branch ONLY, never to the
+                  feature branch, so it never appears in the feature-branch
+                  diff or any PR. Same path on disk and same URL, updated in
+                  place each revision.
+
+--------------------------------------------------------------------------------
+ SUMMARY FOR THE READER (ChatGPT / reviewer)
+--------------------------------------------------------------------------------
+Goal: register ASUS TUF-BE3600_V2 as a build target in the fork
+ps5-test/asuswrt-merlin.ng and resolve three reviewer findings (DTS,
+router-sysdep, kernel-config). All three findings were investigated with hard
+evidence and all three resolved as "NO CHANGE NEEDED" - the reviewer was correct
+on all three, and inventing the missing artifacts would have been wrong.
+
+One REAL defect was found beyond the three findings: the target as first
+registered resolved to two DIFFERENT profile files depending on which make
+invocation asked. It was fixed with a single-token override,
+PROFILE="96764GW", pinning the target to the repository's own pre-existing,
+authoritative profile file. Net effect of the whole branch vs main:
+ONE file, +16 lines, 0 deletions.
+
+--------------------------------------------------------------------------------
+ 1. THE COMPLETE DIFF VS main
+--------------------------------------------------------------------------------
+
+diff --git a/release/src-rt/target.mak b/release/src-rt/target.mak
+--- a/release/src-rt/target.mak
++++ b/release/src-rt/target.mak
+@@ -440,3 +440,19 @@ export RT-BE58_GO += BUILD_NAME="RT-BE58_GO" EXT_PHY="BCM84880" NVSIZE="128" DHD
+ 		WISP=y NVSWJFFS=y NO_AIDISK=y OOKLA=y PORT2_DEVICE=y \
+ 		NFS=n SNMPD=y TOR=y UPNPIGD2=y NANO=y NTPD=y IPSET=y VPN_FUSION_MERLIN=y
+
++export TUF-BE3600_V2 := $(HND-96764_BASE)
++export TUF-BE3600_V2 += PROFILE="96764GW" BUILD_NAME="TUF-BE3600_V2" EXT_PHY="BCM84880" NVSIZE="128" DHDAP=n HND_WL=y REPEATER=y IPV6SUPP=y HTTPS=y ARM=y AUTODICT=y \
++		BBEXTRAS=y USBEXTRAS=y EBTABLES=y MEDIASRV=y MODEM=y USB_WAN_BACKUP=y PARENTAL2=y ACCEL_PPTPD=y PRINTER=y USB="USB" APP="network" \
++		PROXYSTA=y DNSMQ=y BCMWL6=y BCMWL6A=y DISK_MONITOR=y OPTIMIZE_XBOX=y ODMPID=y BCMSMP=y XHCI=y DUALWAN=y NEW_USER_LOW_RSSI=y OPENVPN=y \
++		TIMEMACHINE=y MDNS=y VPNC=y JFFS2LOG=y LINUX_MTD="64" DEBUGFS=y SSH=y EMAIL=y FRS_FEEDBACK=n SYSSTATE=y STAINFO=y CLOUDCHECK=n \
++		NATNL_AICLOUD=y REBOOT_SCHEDULE=y MULTICASTIPTV=y QUAGGA=y BCM_MUMIMO=y LAN50="all" ATCOVER=y GETREALIP=y CFEZ=y ETLAN_LED=y \
++		TFAT=y NTFS="tuxera" HFS="tuxera" NEWSSID_REV2=y NEWSSID_REV4=y NEW_APP_ARM=y NETOOL=y TRACEROUTE=y FORCE_AUTO_UPGRADE=n ALEXA=n \
++		IFTTT=n HD_SPINDOWN=y BCMEVENTD=y LETSENCRYPT=y VPN_FUSION=y JFFS_NVRAM=y NVRAM_ENCRYPT=y IPSEC=STRONGSWAN IPSEC_SRVCLI_ONLY=SRV \
++		NATNL_AIHOME=y BCM_CEVENTD=y DBLOG=y CFGSYNC_LOCSYNC=y CRASHLOG=y WATCH_REINIT=n BW160M=y BRCM_HOSTAPD=y IPERF3=y FRS_LIVE_UPDATE=n \
++		ASUSCTRL=y BCN_RPT=y BTM_11V=y INFO_EXAP=y AVBLCHAN=y SW_CTRL_ALLLED=y ASD=y AHS=n INTERNETCTRL=y INSTANT_GUARD=y ACL96=y \
++		GOOGLE_ASST=y COMFW=y WIREGUARD=y AMAS_ETHDETECT=y NFCM=n DNSQUERY_INTERCEPT=y UUPLUGIN=y CAPTCHA=y GAME_MODE=n FRONTHAUL_DWB=y \
++		OWE_TRANS=y EXTEND_LIMIT=y BCMBSD_V2=y WIFI7=y PC_SCHED_V3=y MULTISERVICE_WAN=n MTLANCFG=y CAPTIVE_PORTAL=y CP_FREEWIFI=y \
++		WPA3_ENTERPRISE=y AMAS_OB_DISABLE_DSAP=y AUTO_WANPORT=n HND_GPIO=y BCM_CLED=y I2CTOOLS=y LED_BTN=y SINGLE_LED=y SW_BTN=y HNS=y \
++		WISP=y NVSWJFFS=y NO_AIDISK=y OOKLA=y PORT2_DEVICE=y \
++		NFS=n SNMPD=y TOR=y UPNPIGD2=y NANO=y NTPD=y IPSET=y VPN_FUSION_MERLIN=y
++
+
+NOTE: an earlier version of this branch also added a new profile file
+release/src-rt-5.04behnd.4916/targets/96764GW_WL23D2D1GA_WLMLO/
+96764GW_WL23D2D1GA_WLMLO.TUF-BE3600_V2 (733 lines, commits a3546d1f +
+87887507). That file was DELETED in commit acee4404. That is why the net
+diff vs main contains only target.mak.
+
+--------------------------------------------------------------------------------
+ 2. EXPLANATION OF EVERY CHANGE
+--------------------------------------------------------------------------------
+
+(1) export TUF-BE3600_V2 := $(HND-96764_BASE)
+    Gives the target the shared 6764/4916 base (HND_ROUTER=y,
+    HND_ROUTER_BE_4916=y, UBI=y, SW_HW_AUTH=y, WIFI7 chip family...).
+    Identical pattern to every sibling - e.g. line 427:
+    export RT-BE58_GO := $(HND-96764_BASE)
+
+(2) PROFILE="96764GW"          <--- the one substantive decision (Option A)
+    HND-96764_BASE (target.mak line 425) already sets
+    PROFILE="96764GW_WL23D2D1GA_WLMLO", which RT-BE58_GO inherits.
+    Without an override, make invocation #1 resolved PROFILE to 96764GW
+    (the pre-existing model-specific file), while the .config written by
+    invocation #1 made invocation #2 re-resolve to
+    96764GW_WL23D2D1GA_WLMLO - i.e. TWO DIFFERENT PROFILE FILES for one
+    target. The override pins BOTH phases to the repository's own
+    authoritative targets/96764GW/96764GW.TUF-BE3600_V2.
+    It is placed FIRST on the += line so it is written into .config after
+    the base value and therefore wins when .config is -include'd again.
+
+(3) BUILD_NAME="TUF-BE3600_V2"
+    Required by hnd_makefile for profile/DTS/Kconfig selection. Verified
+    equal to the device's own productid and build_name from the live audit.
+
+(4) The remaining ~150 feature tokens (EXT_PHY="BCM84880", NVSIZE="128",
+    WIFI7=y, WPA3_ENTERPRISE=y, VPN_FUSION_MERLIN=y, LINUX_MTD="64", UBI
+    from base, ...). Feature set verified byte-identical to RT-BE58_GO
+    (150/150 tokens) once BUILD_NAME and PROFILE are excluded - RT-BE58_GO
+    being the closest registered sibling on the same SoC.
+
+(5) WHAT IS DELIBERATELY NOT IN THE DIFF:
+    - no DTS file
+    - no router-sysdep overlay
+    - no kernel-config change
+    - no chip_profile.mak line
+    - no edit to the "6764L" special case
+    - no invented config_base.6a.96764GW_WL23D2D1GA_WLMLO
+    - no change to BRCM_NUM_MAC_ADDRESSES=11
+
+--------------------------------------------------------------------------------
+ 3. REVIEWER FINDING 1 - DTS          => NO CHANGE NEEDED
+--------------------------------------------------------------------------------
+CLAIM UNDER TEST: a TUF-BE3600_V2 device tree should be provided.
+
+EVIDENCE:
+ * No TUF-BE3600_V2 DTS exists in the fork OR upstream. Directory
+   kernel/dts/6764/ contains exactly:
+     6764.dtsi, 6764_leds.dtsi, 6764_pinctrl.dtsi,
+     96764.dts (22 bytes: #include "6764.dtsi"),
+     RP-BE58.dts, RT-BE55.dts, RT-BE58U_V2.dts, RT-BE58_GO.dts
+ * The live hardware audit has ZERO GPIO data. It only exposes
+   /proc/device-tree/chosen/* and a single kernel line of port info:
+     eth1 (Int switch port: 5) (Logical Port: 5) (phyId: 6) Link Up at 2500 mbps
+   That is not enough to map LEDs, PHYs or switch ports.
+ * Reviewer constraints forbid copying RT-BE58_GO/RT-BE58U_V2 DTS and
+   forbid inventing GPIO/LED/PHY/port mappings. Both would be satisfied
+   only by fabricating hardware data.
+
+CONCLUSION: no DTS change is justified. What WAS documented is the correct
+override mechanism (hnd_makefile ~7148-7165): a model DTS override must be
+named 96764.dts.$(BUILD_NAME)  ->  96764.dts.TUF-BE3600_V2
+(NOT TUF-BE3600_V2.dts), together with optional
+6764.dtsi.$(BUILD_NAME) and 6764_pinctrl.dtsi.$(BUILD_NAME).
+A hardware-derived file in that naming form is a prerequisite for building.
+
+--------------------------------------------------------------------------------
+ 4. REVIEWER FINDING 2 - router-sysdep  => NO CHANGE NEEDED
+--------------------------------------------------------------------------------
+CLAIM UNDER TEST: add/copy a router-sysdep overlay for TUF-BE3600_V2
+(do NOT copy router-sysdep.rt-be58_go without proving compatibility).
+
+EVIDENCE:
+ * No reference to "router-sysdep.tuf-be3600_v2" anywhere in the repo;
+   the string "TUF-BE3600" appears inside NO overlay directory.
+ * The generic 4916/router-sysdep is tracked with a single 0-byte .dummy.
+ * Copying router-sysdep.rt-be58_go is provably wrong:
+     - overlay has 93 entries; 81 of them do NOT exist in the generic
+       release/src/router tree (eapd, acsd, emf, hnd_wl, wlcsm, ethswctl,
+       cms_core, dhd...); only 12 overlap (e.g. bcm_util).
+       Generic listing completeness verified: 346 entries incl.
+       httpd, rc, shared, nvram, www.
+ * Component lookup is
+     $(firstword $(wildcard $(TOP_PLATFORM)/$*) $(wildcard $*))
+   with TOP_PLATFORM -> impl105/main/src/router-sysdep (symlink to
+   4916/router-sysdep) and @[ ! -d ... ] || guards -> MISSING COMPONENTS ARE
+   SILENTLY SKIPPED, not an error. A wrong overlay fails silently.
+ * LATENT HAZARD PROVEN (sysdep_sim.sh, 4 scenarios, passing): the Makefile
+   does
+       if [ -d router-sysdep.$(lowercase_B)/ ]; then
+           rm -fr router-sysdep
+           cp -ar router-sysdep.$(lowercase_B)/ router-sysdep
+       fi
+   The rm sits INSIDE the if-guard. In a clean workspace TUF-BE3600_V2 gets
+   the generic fallback; but if RT-BE58_GO was built first in the same
+   workspace, its 93-entry overlay REMAINS ACTIVE for TUF-BE3600_V2,
+   because the model has no overlay of its own so no rm ever runs.
+ * Every other registered model in the 4916 and 675x trees has exactly one
+   overlay. Registered BE_4916 targets: RT-BE96U, GT-BE98_PRO, RT-BE88U,
+   RT-BE86U, RT-BE92U, RT-BE58_GO (+ TUF-BE3600_V2); all six have overlays
+   except TUF-BE3600_V2.
+
+CONCLUSION: no overlay is added (adding an unproven one is forbidden and
+copying RT-BE58_GO's is disproven). The missing overlay plus the stale-copy
+hazard are documented as a known gap for the hardware owner to fill with a
+real, device-derived overlay.
+
+--------------------------------------------------------------------------------
+ 5. REVIEWER FINDING 3 - KERNEL CONFIG  => NO CHANGE NEEDED
+--------------------------------------------------------------------------------
+CLAIM UNDER TEST: do NOT add TUF-BE3600_V2 to the "6764L" special case;
+the fallback to config_base.6a.6764 (ARM32) is correct; do NOT invent
+config_base.6a.96764GW_WL23D2D1GA_WLMLO.
+
+EVIDENCE:
+ * chip_profile.mak: TUF-BE3600_V2_CHIP_PROFILE=6764 and NO
+   _CHIP_PROFILE_RAW line (only RP-BE58 and RT-BE58_GO have
+   _CHIP_PROFILE_RAW=6764). Therefore
+       kernel-config-base = config_base.6a.6764
+   which is ARM32: CONFIG_ARM=y, CONFIG_ARM64 absent.
+   config_base.6a.6764L is the ARM64 one - correctly NOT selected.
+ * hnd_makefile:7141 special case tests
+       [ "$(BUILD_NAME)" = "RT-BE58U" ] || [ "$(BUILD_NAME)" = "TUF-BE3600" ]
+   i.e. no "_V2" suffix, so TUF-BE3600_V2 falls through untouched.
+ * hnd_makefile:6998 special case tests
+       "RT-BE58U_V2" || "TUF-BE3600_V2" || "RT-BE55"
+   and forces:  # CONFIG_BCM_PHY_BLACKFIN_B0 is not set
+   -> exactly the three models that live in targets/96764GW/, and it
+   matches that file (BRCM_PHY_BLACKFIN_B0 not set).
+ * Harness output: kernel-config-base=config_base.6a.6764  (both phases).
+
+CONCLUSION: no kernel-config change, no 6764L edit, no invented profile name.
+
+--------------------------------------------------------------------------------
+ 6. THE REAL DEFECT FOUND - TWO-PHASE PROFILE INCONSISTENCY
+--------------------------------------------------------------------------------
+REPRODUCED with a make harness (profile_resolve/) that faithfully replicates
+release/src-rt-5.04behnd.4916/Makefile lines 66-119 plus save_src_config:
+
+  BRANCH AS FIRST REGISTERED:
+    phase 1 (make TUF-BE3600_V2)  -> PROFILE=96764GW                (existing file)
+    phase 2 (recursive make bin)  -> PROFILE=96764GW_WL23D2D1GA_WLMLO (my added file)
+  CONTROL RT-BE58_GO (has _CHIP_PROFILE_RAW=6764):
+    phase 1 -> 96764GW_WL23D2D1GA_WLMLO
+    phase 2 -> 96764GW_WL23D2D1GA_WLMLO          (consistent)
+
+Mechanism: save_src_config writes `export PROFILE=<value>` lines into .config
+(double quotes stripped); -include .config at line 80 runs BEFORE the `?=`
+default at line 96, and the target.mak `+=` order decides which line is last.
+Inconsistent profile => wrong BCM_WLIMPL => wrong wifi driver impl dir.
+
+WHY THE EXISTING FILE WINS (file diff, 725 vs 733 lines, material diffs):
+                          existing (targets/96764GW)   added (then deleted)
+    BCM_WLIMPL             105                          103   (RT-BE58_GO value)
+    BRCM_RAMDISK_SIZE      8192                         16384
+    BCM_FLASH_LAYOUT_OPTS  options_6764_nand,
+                            options_6764_emmc           options_6764_nand only
+    BRCM_PHY_BLACKFIN_B0   not set                      y  <-- contradicts :6998
+    BUILD_MPTCP/LIBJSONC/
+      MMC_OOPS/JUMBO_FRAME y                            not set
+    BCM_MAX_MTU_SIZE       4096                         absent
+ * BRCM_BOARD_ID="TUF-BE3600_V2", BRCM_CHIP=6764, BRCM_BASE_MAC_ADDRESS=
+   "20:CF:30:00:00:00", KERNEL_ARCH_ARM=y, PROFILE_KARCH=arm,
+   PROFILE_ARCH=armsfp, BCM_WLIMPL=105.
+ * targets/96764GW/ contains EXACTLY the 3 models named in Makefile:6998:
+   96764GW.RT-BE58U_V2, 96764GW.TUF-BE3600_V2, 96764GW.RT-BE55 - identical
+   sets. The file pre-exists in `main` (blob 120726ba...).
+
+DECISION: Option A - delete the added profile file, add
+PROFILE="96764GW" to the TUF-BE3600_V2 block in target.mak.
+Option B (adding TUF-BE3600_V2_CHIP_PROFILE_RAW=6764 to chip_profile.mak)
+was REJECTED: it would keep using the RT-BE58_GO-derived config and orphan
+the authoritative file.
+Verified with harness profile_resolve_A/: TUF-BE3600_V2 consistent
+PROFILE=96764GW in BOTH phases; RT-BE58_GO unaffected (still
+96764GW_WL23D2D1GA_WLMLO in both phases).
+
+--------------------------------------------------------------------------------
+ 7. VALIDATION RESULTS (re-run against the committed state)
+--------------------------------------------------------------------------------
+validate_target.sh        -> RESULT: ALL CHECKS PASSED
+  * 34 targets, no duplicate ':=' name, no duplicate BUILD_NAME
+  * target.mak: 0 deleted / 16 added vs main (pure insertion)
+  * changed files vs main = release/src-rt/target.mak ONLY
+  * authoritative profile pre-exists in main; targets/ tree untouched vs main
+  * target.mak parses cleanly; $TUF-BE3600_V2 and $RT-BE58_GO non-empty
+  * feature set identical to RT-BE58_GO (150 tokens, excl. BUILD_NAME/PROFILE)
+  * spot-checks: BUILD_NAME, PROFILE="96764GW", HND_ROUTER=y,
+    HND_ROUTER_BE_4916=y, EXT_PHY="BCM84880", NVSIZE="128", ARM=y, HND_WL=y,
+    SW_HW_AUTH=y, UBI=y, VPN_FUSION_MERLIN=y
+  * resolution chain: PROFILE=96764GW, BUILD_NAME=TUF-BE3600_V2,
+    BRCM_BOARD_ID=TUF-BE3600_V2, BRCM_CHIP=6764, BRCM_CHIP_REV=A0,
+    PROFILE_ARCH=armsfp
+
+cross_validate.sh         -> RESULT: ALL CROSS-CHECKS PASSED
+  * options_6764_nand.conf.TUF-BE3600_V2 -> env_NAND_2M_TUF-BE3600_V2.conf
+  * BRCM_BOARD_ID == env boardid == "TUF-BE3600_V2"
+  * BRCM_BASE_MAC_ADDRESS == env ethaddr == 20:CF:30:00:00:00
+  * BRCM_CHIP 6764 == options; chip rev A0 compatible with options a0+
+  * audit productid/build_name == TUF-BE3600_V2; SoC BCM96764
+  * loader mtd1 0x00200000 == bcm_uboot_image_offset 2M
+  * rootfs UBI on 'image' volume == NAND/UBI boot config
+  * INFO: env nummacaddrs=10 vs profile BRCM_NUM_MAC_ADDRESSES=11 - the
+    latter is a GENERIC chip value (identical for RP-BE58 whose env also
+    says 10); deliberately left unchanged.
+
+Repo already ships for this model:
+  options_6764_nand.conf.TUF-BE3600_V2, env_NAND_2M_TUF-BE3600_V2.conf
+  (boardid=TUF-BE3600_V2, ethaddr=20:CF:30:00:00:00, nummacaddrs=10,
+   IMAGE=NAND:2M,1024M)
+Live audit confirms: productid/build_name=TUF-BE3600_V2, odmpid=TUF-BE3600,
+SoC BCM96764, mtd1=0x00200000, rootfs UBI, MemTotal=1026736 kB.
+
+--------------------------------------------------------------------------------
+ 8. CONSTRAINTS HONORED
+--------------------------------------------------------------------------------
+ [x] static validation only - nothing compiled, nothing flashed
+ [x] no unrelated files modified (diff = 1 file, +16/-0)
+ [x] RT-BE58_GO/RT-BE58U_V2 DTS NOT copied
+ [x] no GPIO/LED/PHY/port mappings invented
+ [x] router-sysdep.rt-be58_go NOT copied (and proof given why it is unsafe)
+ [x] TUF-BE3600_V2 NOT added to the "6764L" special case
+ [x] config_base.6a.96764GW_WL23D2D1GA_WLMLO NOT invented
+ [x] fallback to config_base.6a.6764 (ARM32) preserved
+ [x] no push, no PR - awaiting explicit approval
+ [x] release/src-rt/target.mak is the single real file; the 5 others
+     release/src-rt-*/target.mak are symlinks -> ../src-rt/target.mak
+
+--------------------------------------------------------------------------------
+ 9. LINKS
+--------------------------------------------------------------------------------
+Branch:   https://github.com/ps5-test/asuswrt-merlin.ng/tree/add-tuf-be3600-v2-build-target
+Compare:  https://github.com/ps5-test/asuswrt-merlin.ng/compare/main...add-tuf-be3600-v2-build-target
+Audit:    https://github.com/ps5-test/router-audit
+
+--------------------------------------------------------------------------------
+ 10. UPDATE LOG   (append one line per revision of THIS file)
+--------------------------------------------------------------------------------
+2026-11-29  v1  Initial findings doc: 3 reviewer findings resolved as "no
+                change needed" with evidence; Option A profile fix committed
+                locally as acee4404; both harnesses PASSED; nothing pushed,
+                no PR.
+2026-11-29  v2  Published this file to the `main` branch (public URL in the
+                header). Feature branch deliberately left untouched, so its
+                diff vs main stays release/src-rt/target.mak +16/-0.
