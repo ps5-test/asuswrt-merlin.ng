@@ -1,0 +1,162 @@
+name: Build firmware
+run-name: "Build ${{ inputs.model || 'tuf-be3600_v2' }} 🚀"
+
+on:
+  push:
+    branches:
+      - add-tuf-be3600-v2-build-target
+    paths-ignore:
+      - '**/*.md'
+      - 'TUF-BE3600_V2-FINDINGS.txt'
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model id to build (matches the target.mak entry, e.g. tuf-be3600_v2)"
+        required: true
+        default: "tuf-be3600_v2"
+        type: string
+      jobs:
+        description: "make parallelism"
+        required: false
+        default: "4"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-firmware-${{ github.ref }}-${{ inputs.model || 'tuf-be3600_v2' }}
+  cancel-in-progress: false
+
+env:
+  # Broadcom SDK tree that carries the 96764 / BE4916 platform.
+  SDK: src-rt-5.04behnd.4916
+  # Env script that exports the arm_softfp gcc-10.3 / linux-4.19 toolchain,
+  # which is exactly what release/src-rt/platform.mak selects for
+  # ASUSWRT_BRCM_SDK_VERSION=WIFI7_SDK_20231126 (see sdk_profile.mak).
+  TOOLCHAIN_ENV: /home/docker/envs/bcm-hnd-ax-4.19be_soft.sh
+
+jobs:
+  build:
+    name: Build ${{ inputs.model || 'tuf-be3600_v2' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    container:
+      image: gnuton/asuswrt-merlin-toolchains-docker:latest
+      # Run the container as root so the file-command outputs (GITHUB_OUTPUT,
+      # GITHUB_ENV) are writable by actions; build steps are dropped back to
+      # the non-root "docker" user through defaults.run below.
+      options: --user root
+      volumes:
+        # /mnt is the big ephemeral partition on GitHub runners - the root
+        # filesystem does not have enough room for a full firmware build.
+        - /mnt:/project
+    defaults:
+      run:
+        # The AsusWrt build system refuses to run as root.
+        shell: gosu docker bash --noprofile --norc -e -o pipefail {0}
+    env:
+      MODEL: ${{ inputs.model || 'tuf-be3600_v2' }}
+      GIT_REPO: ${{ github.server_url }}/${{ github.repository }}.git
+      GIT_REF: ${{ github.ref_name }}
+      JOBS: ${{ inputs.jobs || '4' }}
+      PROJECT_DIR: /project/repo
+      ARTIFACTS_DIR: /project/artifacts/build
+
+    steps:
+      - name: Show environment
+        shell: bash --noprofile --norc -e -o pipefail {0}
+        run: |
+          echo "--- disk ---"
+          df -h
+          echo "--- image ---"
+          cat /etc/os-release | head -2
+          id
+
+      - name: Fix permissions in the container
+        # Deliberately runs as root (the container user) to prepare the bind
+        # mounts before the build runs as "docker".
+        shell: bash --noprofile --norc -e -o pipefail {0}
+        run: |
+          chown -R docker:docker /github/home /home/docker /project
+
+      - name: Fetch code
+        run: |
+          cd /project
+          rm -rf "${PROJECT_DIR}"
+          echo "Cloning ${GIT_REF} from ${GIT_REPO}"
+          git clone --depth 1 --branch "${GIT_REF}" "${GIT_REPO}" "${PROJECT_DIR}"
+          cd "${PROJECT_DIR}"
+          echo "HEAD: $(git log -1 --oneline)"
+          ls -alh
+
+      - name: Verify build target is registered
+        run: |
+          cd "${PROJECT_DIR}"
+          echo "--- target.mak entry for ${MODEL} ---"
+          grep -A3 -n "^export ${MODEL^^} :=" release/src-rt/target.mak || {
+            echo "::error::${MODEL^^} is not registered in release/src-rt/target.mak"
+            exit 1
+          }
+          echo "--- profile file ---"
+          ls -l "release/${SDK}/targets/96764GW/"
+
+      - name: Build
+        run: |
+          echo "--- space before build ---"
+          df -h
+          cd "${PROJECT_DIR}/release/${SDK}"
+          # shellcheck source=/dev/null
+          source "${TOOLCHAIN_ENV}"
+          echo "--- toolchain sanity ---"
+          echo "CROSS_COMPILE path: $(command -v arm-buildroot-linux-gnueabi-gcc || echo MISSING)"
+          arm-buildroot-linux-gnueabi-gcc --version | head -1
+          echo "--- make ${MODEL} -j${JOBS} ---"
+          make -j"${JOBS}" "${MODEL}"
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p "${ARTIFACTS_DIR}"
+          IMAGE_PATH="${PROJECT_DIR}/release/${SDK}/image"
+          cd "${IMAGE_PATH}"
+          echo "--- image/ contents ---"
+          ls -la
+
+          # CFE ROM images are board bootloader dumps, not installable firmware.
+          rm -f ./*cferom*
+
+          shopt -s nullglob
+          produced=()
+          for f in ./*.w ./*.pkgtb ./*.trx ./*.chk ./*.bin; do
+            [ -f "$f" ] || continue
+            produced+=("$f")
+          done
+
+          if [ "${#produced[@]}" -eq 0 ]; then
+            echo "::error::No firmware image was produced in ${IMAGE_PATH}"
+            exit 1
+          fi
+
+          for f in "${produced[@]}"; do
+            name="$(basename "$f")"
+            echo "artifact: $name ($(stat -c '%s' "$f") bytes)"
+            cp "$f" "${ARTIFACTS_DIR}/"
+            (cd "${ARTIFACTS_DIR}" && md5sum "$name" > "$name.md5")
+            (cd "${ARTIFACTS_DIR}" && sha256sum "$name" > "$name.sha256")
+          done
+
+          echo "--- built artifacts ---"
+          ls -la "${ARTIFACTS_DIR}"
+
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{ inputs.model || 'tuf-be3600_v2' }}-${{ github.ref_name }}
+          path: /project/artifacts/build
+          if-no-files-found: error
+          compression-level: 1
+
+      - name: Disk after build
+        if: always()
+        shell: bash --noprofile --norc -e -o pipefail {0}
+        run: df -h
