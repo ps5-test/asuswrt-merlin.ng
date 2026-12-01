@@ -15,12 +15,6 @@ on:
         required: true
         default: "tuf-be3600_v2"
         type: string
-      jobs:
-        description: "make parallelism"
-        required: false
-        default: "4"
-        type: string
-
 permissions:
   contents: read
 
@@ -59,7 +53,6 @@ jobs:
       MODEL: ${{ inputs.model || 'tuf-be3600_v2' }}
       GIT_REPO: ${{ github.server_url }}/${{ github.repository }}.git
       GIT_REF: ${{ github.ref_name }}
-      JOBS: ${{ inputs.jobs || '4' }}
       PROJECT_DIR: /project/repo
       ARTIFACTS_DIR: /project/artifacts/build
 
@@ -111,8 +104,8 @@ jobs:
           echo "--- toolchain sanity ---"
           echo "CROSS_COMPILE path: $(command -v arm-buildroot-linux-gnueabi-gcc || echo MISSING)"
           arm-buildroot-linux-gnueabi-gcc --version | head -1
-          echo "--- make ${MODEL} -j${JOBS} ---"
-          make -j"${JOBS}" "${MODEL}"
+          echo "--- make ${MODEL} (serial) ---"
+          make "${MODEL}"
 
       - name: Collect artifacts
         run: |
