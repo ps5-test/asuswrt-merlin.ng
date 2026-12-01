@@ -100,6 +100,8 @@ UBOOTINCLUDE += -I$(srctree)/arch/$(ARCH)/mach-bcmbca/pmc
 obj-y += bcm_ethsw_ext.o bcm_ethsw_phy.o
 endif
 
+obj-y += bcmbca_sysport_v2.o
+
 ifneq ($(findstring _$(strip $(BRCM_CHIP))_,_4908_63178_47622_6756_63146_4912_6813_6765_6766_6764_),)
 EXTRA_CFLAGS += -DDSL_DEVICES
 endif
@@ -119,6 +121,3 @@ obj-$(CONFIG_BCMBCA_PHY) += phy/
 
 $(obj)/bcmbca_xrdp_eth_preb.o:
 	cp $(srctree)/drivers/net/bcmbca/bcmbca_xrdp_eth.o $(obj)/bcmbca_xrdp_eth_preb.o
-
-$(obj)/bcmbca_sysport_v2_preb.o:
-	cp $(srctree)/drivers/net/bcmbca/bcmbca_sysport_v2.o $(obj)/bcmbca_sysport_v2_preb.o
