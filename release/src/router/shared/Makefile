@@ -661,7 +661,9 @@ ifeq ($(wildcard $(SRCBASE)/router/sw-hw-auth/*.c),)
 endif
 
 nvpriv.o:
-ifneq ($(wildcard ./prebuild/nvpriv.o),)
+ifneq ($(wildcard ./prebuild/$(BUILD_NAME)/nvpriv.o),)
+	@-cp -f ./prebuild/$(BUILD_NAME)/nvpriv.o .
+else ifneq ($(wildcard ./prebuild/nvpriv.o),)
 	@-cp -f ./prebuild/nvpriv.o .
 endif
 
