@@ -28,6 +28,7 @@ written consent.
 */
 
 #include <linux/kernel.h>
+#include <linux/ethtool.h>
 #include <linux/of.h>
 #include <linux/i2c.h>
 #include <wan_drv.h>
