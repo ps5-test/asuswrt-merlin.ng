@@ -19,7 +19,6 @@
 #define	NVSW_MAX_SNAPCOUNT	1	/* 99 means no nvswid got */
 #define	NVSW_SNAP_PREFIX	"nvsw_"
 
-#if defined(PRTAX57_GO) || defined(RTBE58_GO)
 #define	BTNSW_DISABLED		0
 #define	BTNSW_NV_SWITCH		1
 #define	BTNSW_LED_ONOFF		2
@@ -27,7 +26,6 @@
 #define	BTNSW_VPN_ONOFF		4
 #define	BTNSW_SDN_ONOFF		5
 #define	BTNSW_OD_ONOFF		6
-#endif
 
 static int nvsw_switching_val;	// this value is valid during init time
 
@@ -35,9 +33,7 @@ typedef struct {
 	unsigned char nvsw_target_idx;	// 0: original BK, 1-NVSW_MAX_SNAPCOUNT: 1-N snapshot
 					// for PRTAX57_GO, if BTNSW_NV_SWITCH is enabled, this value should be > 0
 	unsigned char last_status;	// 0: OK, 1: file missing, 2: nvswid err, 3: system err
-#if defined(PRTAX57_GO) || defined(RTBE58_GO)
 	unsigned char btnsw_meaning;    // BTNSW_DISABLED, BTNSW_NV_SWITCH, BTNSW_LED_ONOFF...
-#endif
 	char debug_message[NVSW_ERR_STRING_MAX_LEN+1]; // short string message
 } __attribute__ ((__packed__)) nvswcfg, *nvswcfg_pt;
 
