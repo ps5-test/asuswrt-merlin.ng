@@ -278,7 +278,7 @@ static int i2c_write(struct sfp_data *psfp, u8 bus_addr, u8 dev_addr, void *buf,
     return ret == ARRAY_SIZE(msgs) ? len : 0;
 }
 
-int bcm_sfp_bcm_sfp_i2c_read(struct sfp_data *psfp, u8 addr, u8 dev_addr, void *buf, int len)
+int bcm_sfp_i2c_read(struct sfp_data *psfp, u8 addr, u8 dev_addr, void *buf, int len)
 {
     struct i2c_msg msg[2];
     int ret;
