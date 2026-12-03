@@ -91,4 +91,5 @@ enum bcmsfp_connector
 #define SFP_DIAGMON_ADDRMODE 0x4
 
 struct sfp_data;
+int bcm_sfp_i2c_read(struct sfp_data *psfp, u8 addr, u8 dev_addr, void *buf, int len);
 #endif

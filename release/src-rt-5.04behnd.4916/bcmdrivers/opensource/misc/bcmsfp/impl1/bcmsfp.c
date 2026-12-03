@@ -278,7 +278,7 @@ static int i2c_write(struct sfp_data *psfp, u8 bus_addr, u8 dev_addr, void *buf,
     return ret == ARRAY_SIZE(msgs) ? len : 0;
 }
 
-static int i2c_read(struct sfp_data *psfp, u8 addr, u8 dev_addr, void *buf, int len)
+int bcm_sfp_bcm_sfp_i2c_read(struct sfp_data *psfp, u8 addr, u8 dev_addr, void *buf, int len)
 {
     struct i2c_msg msg[2];
     int ret;
@@ -513,7 +513,7 @@ static int probe_i2c(struct sfp_data *psfp)
     struct sfp_eeprom eeprom;
     int ret, eeprom_base = 0, addr = SFP_I2C_A0_ADDR;
 
-    if ((ret = i2c_read(psfp, SFP_I2C_A0_ADDR, 0, &eeprom, 1)) < 0)
+    if ((ret = bcm_sfp_i2c_read(psfp, SFP_I2C_A0_ADDR, 0, &eeprom, 1)) < 0)
     {
         dev_dbg(psfp->dev, "failed to read EEPROM %d\n", ret);
         return -EAGAIN;
@@ -527,7 +527,7 @@ static int probe_i2c(struct sfp_data *psfp)
             return -EAGAIN;
     }
 
-    if ((ret = i2c_read(psfp, addr, eeprom_base, &eeprom, sizeof(eeprom))) < 0)
+    if ((ret = bcm_sfp_i2c_read(psfp, addr, eeprom_base, &eeprom, sizeof(eeprom))) < 0)
     {
         dev_dbg(psfp->dev, "failed to read EEPROM %d\n", ret);
         return -EAGAIN;
@@ -574,7 +574,7 @@ static unsigned int sfp_i2c_get_present(struct sfp_data *psfp)
     char buf;
 #define SFP_PROBE_READ_BYTES 1
 
-    return i2c_read(psfp, SFP_I2C_A0_ADDR, 0, &buf, SFP_PROBE_READ_BYTES) == SFP_PROBE_READ_BYTES ? buf : 0;
+    return bcm_sfp_i2c_read(psfp, SFP_I2C_A0_ADDR, 0, &buf, SFP_PROBE_READ_BYTES) == SFP_PROBE_READ_BYTES ? buf : 0;
 }
 
 static unsigned int sfp_gpio_get_present(struct sfp_data *psfp)
@@ -1069,7 +1069,7 @@ static int sfp_mon_read_phy_reg(struct sfp_data *psfp, int reg, long *value)
     int ret;
     uint16_t val;
 
-    if ((ret = i2c_read(psfp, SFP_I2C_PHY_ADDR, reg, &val, sizeof(val))) < 0)
+    if ((ret = bcm_sfp_i2c_read(psfp, SFP_I2C_PHY_ADDR, reg, &val, sizeof(val))) < 0)
         return ret;
 
     *value = be16_to_cpu(val);
@@ -1113,7 +1113,7 @@ static int sfp_mon_read_eeprom_mon_buf(struct sfp_data *psfp, int reg, u8 *data,
     else
         addr = SFP_I2C_A1_ADDR;
 
-    ret = i2c_read(psfp, addr, reg, data, len);
+    ret = bcm_sfp_i2c_read(psfp, addr, reg, data, len);
     return ret < 0 ? ret : 0;
 }
 
@@ -1145,7 +1145,7 @@ static int sfp_mon_read_eeprom_xfp_vcc(struct sfp_data *psfp, long *value)
     u8 types;
     int ret;
 
-    if ((ret = i2c_read(psfp, XFP_I2C_ADDR, XFP_AUX_INPUT_TYPES, &types, sizeof(types))) < 0)
+    if ((ret = bcm_sfp_i2c_read(psfp, XFP_I2C_ADDR, XFP_AUX_INPUT_TYPES, &types, sizeof(types))) < 0)
         return ret;
 
     if ((types & 0xF0) >> 4 == XFP_AUX_INPUT_TYPE_VOLT)

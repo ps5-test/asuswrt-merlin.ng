@@ -317,6 +317,19 @@ int trxbus_module_info(int bus, struct ethtool_modinfo *modinfo)
 }
 EXPORT_SYMBOL(trxbus_module_info);
 
+int trxbus_module_read_raw(int bus, int addr, int reg, u8 *buf, int len)
+{
+    struct bus_to_sfp_t *b = &bus_to_sfp[bus];
+
+    if (bus < 0 || bus >= MAX_I2C_BUS)
+        return -1;
+    if (!b->psfp)
+        return -1;
+
+    return bcm_sfp_i2c_read(b->psfp, addr, reg, buf, len);
+}
+EXPORT_SYMBOL(trxbus_module_read_raw);
+
 int trxbus_mon_read(int bus, enum bcmsfp_mon_attr attr, int channel, long *value)
 {
     struct bus_to_sfp_t *b = &bus_to_sfp[bus];
