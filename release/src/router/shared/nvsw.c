@@ -489,15 +489,7 @@ int nvsw_switching(int *outval, int restore_default)
 		*outval = cur_nvswid;
 		*outval = (*outval << 8) | changed_to_idx;
 		nvsw_switching_val = *outval;
-	} else {
-		//// update other nvram if needed
-		fill_cross_args(&cross_val);
-		if (nvsw_update_args(cur_nvswid, &cross_val)) {
-			if (cur_nvswid == 0 && cfg.btnsw_meaning != 1) // old firmware, update profile 0
-				nvsw_update_stash(0, "Home", &cross_val);
-		}
-	}
-#elif
+#else
 		unsigned char chg_nvswid;
 		// 1. make sure nvram module not operating
 		// modprobe_r("nvram_linux");
@@ -539,6 +531,7 @@ int nvsw_switching(int *outval, int restore_default)
 		*outval = cur_nvswid;
 		*outval = (*outval << 8) | changed_to_idx;
 		nvsw_switching_val = *outval;
+#endif
 	} else {
 		//// update other nvram if needed
 		fill_cross_args(&cross_val);
@@ -547,7 +540,6 @@ int nvsw_switching(int *outval, int restore_default)
 				nvsw_update_stash(0, "Home", &cross_val);
 		}
 	}
-#endif
 #if defined(PRTAX57_GO) || defined(RTBE58_GO)
 	if (restore_default) {
 #if 0  // keep btnsw_meaning==1 in travel mode
