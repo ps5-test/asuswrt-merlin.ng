@@ -92,6 +92,7 @@ void trxbus_transmitter_control(int bus, int mode);
 void trxbus_mac_transmit_ready_set(int bus);
 int trxbus_is_pmd(int bus);
 void *trxbus_opticaldet_desc_get(int bus);
+int trxbus_module_read_raw(int bus, int addr, int offset, u8 *data, int len);
 int trxbus_module_eeprom(int bus, struct ethtool_eeprom *ee, u8 *data);
 int trxbus_module_info(int bus, struct ethtool_modinfo *modinfo);
 int trxbus_mon_read(int bus, enum bcmsfp_mon_attr attr, int channel, long *value);
