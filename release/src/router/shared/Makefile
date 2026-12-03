@@ -644,7 +644,9 @@ clean:
 	rm -f *.o *.so *.a .*.depend *.prep sysdeps/*.o sysdeps/broadcom/*.o sysdeps/ralink/*.o sysdeps/qtn/*.o
 
 private.o:
-ifneq ($(wildcard ./prebuild/private.o),)
+ifneq ($(wildcard ./prebuild/$(BUILD_NAME)/private.o),)
+	@-cp -f ./prebuild/$(BUILD_NAME)/private.o .
+else ifneq ($(wildcard ./prebuild/private.o),)
 	@-cp -f ./prebuild/private.o .
 endif
 
