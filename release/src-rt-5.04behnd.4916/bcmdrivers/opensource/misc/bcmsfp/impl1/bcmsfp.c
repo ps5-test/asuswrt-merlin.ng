@@ -128,10 +128,7 @@ enum {
 #define T_PROBE_RETRY msecs_to_jiffies(1000)
 #define T_PROBE_RETRY_NUM 100
 
-#define SFP_I2C_A0_ADDR 0x50
 #define SFP_I2C_A1_ADDR 0x51
-#define SFP_I2C_PHY_ADDR 0x56
-#define XFP_I2C_ADDR 0x50
 
 typedef enum
 {
