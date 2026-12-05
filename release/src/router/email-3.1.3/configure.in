@@ -76,8 +76,9 @@ AC_CONFIG_FILES([Makefile
                  email.help
                  email.1])
 AC_OUTPUT
+args="--host=$host"
 if test "$use_ssl" = "no"; then
-	args="--without-ssl"
+	args="$args --without-ssl"
 fi
 cd dlib
 ./configure $args

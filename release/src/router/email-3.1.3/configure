@@ -7398,8 +7398,9 @@ if test "$no_create" != yes; then
   $ac_cs_success || { (exit 1); exit 1; }
 fi
 
+args="--host=$host"
 if test "$use_ssl" = "no"; then
-	args="--without-ssl"
+	args="$args --without-ssl"
 fi
 cd dlib
 ./configure $args

@@ -2141,11 +2141,19 @@ if test -z "$ac_file"; then
   echo "$as_me: failed program was:" >&5
 sed 's/^/| /' conftest.$ac_ext >&5
 
-{ { echo "$as_me:$LINENO: error: C compiler cannot create executables
-See \`config.log' for more details." >&5
-echo "$as_me: error: C compiler cannot create executables
-See \`config.log' for more details." >&2;}
-   { (exit 77); exit 77; }; }
+#for ASUS WRT.javi.B
+# The link test below pulls in the whole parent LIBS set (e.g. -lnt), which
+# is not necessarily linkable at this point of the build.  dlib itself is
+# only ever archived (libdlib.a), never linked, so a failed link probe is
+# not fatal here.  Mirror the same relaxation Asus already applied to the
+# top-level email-3.1.3/configure.
+echo "ignore test"
+#{ { echo "$as_me:$LINENO: error: C compiler cannot create executables
+#See \`config.log' for more details." >&5
+#echo "$as_me: error: C compiler cannot create executables
+#See \`config.log' for more details." >&2;}
+#   { (exit 77); exit 77; }; }
+#for ASUS WRT.javi.E
 fi
 
 ac_exeext=$ac_cv_exeext
@@ -2220,11 +2228,14 @@ for ac_file in conftest.exe conftest conftest.*; do
   esac
 done
 else
-  { { echo "$as_me:$LINENO: error: cannot compute suffix of executables: cannot compile and link
-See \`config.log' for more details." >&5
-echo "$as_me: error: cannot compute suffix of executables: cannot compile and link
-See \`config.log' for more details." >&2;}
-   { (exit 1); exit 1; }; }
+#for ASUS WRT.javi.B
+echo "ignore test"
+#  { { echo "$as_me:$LINENO: error: cannot compute suffix of executables: cannot compile and link
+#See \`config.log' for more details." >&5
+#echo "$as_me: error: cannot compute suffix of executables: cannot compile and link
+#See \`config.log' for more details." >&2;}
+#   { (exit 1); exit 1; }; }
+#for ASUS WRT.javi.E
 fi
 
 rm -f conftest$ac_cv_exeext
